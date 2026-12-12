@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Eval · 工作流评测</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到评测结果</a>
+<header><div class="wrap mast">
+<a class="brand" href="/"><span class="seal" aria-hidden="true">E</span>Agent Eval</a>
+<nav aria-label="页面导航"><a href="#evidence">证据对比</a><a href="#feedback">反馈</a><a href="#tasks">任务</a><a href="#runs">执行</a><a href="#sources">原生接入</a></nav>
+<span class="health {{if .Health.Stale}}stale{{end}}">{{if .Health.Stale}}同步异常 · 保留上次结果{{else}}本机同步正常{{end}}</span>
+</div></header>
+<main class="wrap" id="main">
+<div class="heading">
+<div><p class="eyebrow">{{if .Frozen}}固定快照{{else}}当前快照{{end}} / #{{.Through}}</p><h1>工作流评测</h1>
+<p class="sub">{{number .Rows}} 条事件 · 最近同步 {{clock .Health.LastSync}} · 后台每 15 秒读取一次</p></div>
+<form method="get" action="/" class="freeze">
+<label for="through">截止序号</label><div class="controls"><input type="number" min="1" max="{{.Health.Through}}" required id="through" name="through" value="{{if .Through}}{{.Through}}{{end}}"><button>固定快照</button><a class="btn" href="/">读取最新</a></div></form>
+</div>
+{{if .Unsupported}}<p class="callout">有 {{.Unsupported}} 条事件使用未支持的协议，已排除。回归检查不能通过。</p>{{end}}
+{{if not .Through}}<p class="callout">尚无事件。等待采集，或使用 agent-eval sync 导入已有记录。</p>{{end}}
+{{$c := .Comparison}}
+<section class="panel hero" id="evidence" aria-labelledby="comparison-title">
+<div class="lead"><p class="eyebrow">同一批任务 · 两种规则</p><h2 id="comparison-title">结单证据覆盖率</h2>
+<p class="desc">每个任务只看最后一次关闭或重开状态。仅 {{number $c.Eligible}} 个 <code>done</code> 任务进入分母。另有 {{.Summary.Reopened}} 个已重开，{{.Summary.OtherClosed}} 个因其他原因关闭。</p>
+{{if .Through}}<div class="actions"><a class="primary" href="/?through={{.Through}}&amp;view=changed#tasks">查看判定变化（{{len $c.Changes}}）</a><a href="/v1/compare?through={{.Through}}">对比 JSON</a></div>{{end}}
+</div>
+<div class="scores">
+<div><div class="scoreline"><span>有任意证据 <code>{{$c.Baseline.Name}}</code></span><strong>{{pct $c.Baseline.Covered $c.Eligible}}</strong></div>
+{{if $c.Eligible}}<progress aria-label="任意证据覆盖" value="{{$c.Baseline.Covered}}" max="{{$c.Eligible}}"></progress>{{end}}
+<small>{{$c.Baseline.Covered}} / {{$c.Eligible}} 个任务</small></div>
+<div><div class="scoreline"><span>有测试引用 <code>{{$c.Candidate.Name}}</code></span><strong>{{pct $c.Candidate.Covered $c.Eligible}}</strong></div>
+{{if $c.Eligible}}<progress class="tests" aria-label="有测试引用覆盖" value="{{$c.Candidate.Covered}}" max="{{$c.Eligible}}"></progress>{{end}}
+<small>{{$c.Candidate.Covered}} / {{$c.Eligible}} 个任务 · 少覆盖 {{$c.Lost}} 个，新增 {{$c.Gained}} 个</small></div></div>
+</section>
+<section class="stats" aria-label="独立统计口径">
+<div><h2>任务明确反馈</h2>{{if count .Summary.Pass .Summary.Fail}}<b>{{.Summary.Pass}} 通过 · {{.Summary.Fail}} 未通过</b>{{else}}<b>暂无反馈</b>{{end}}<small>仅统计明确绑定任务的评价</small></div>
+<div><h2>任务匹配执行</h2><b>{{.Summary.Linked}} <span>/ {{$c.Eligible}}</span></b><small>其中 {{.Summary.ViaReceipt}} 个通过结单回执关联{{if .Summary.Conflicts}} · {{.Summary.Conflicts}} 个冲突已排除{{end}}</small></div>
+<div><h2>执行正常结束</h2><b>{{.Summary.Ended}} <span>/ {{len .Runs}}</span></b><small>ended 不代表用户已验收</small></div>
+<div><h2>工具调用出错</h2><b>{{number .Summary.ToolErrors}} <span>/ {{number .Summary.Tools}}</span></b><small>按 OMP 记录，不含冲突执行</small></div>
+</section>
+<section class="panel" id="feedback" aria-labelledby="feedback-title">
+<div class="section-title"><div><h2 id="feedback-title">实战反馈</h2>
+<p>明确评价按执行取最后一次，{{.Feedback.RunPass}} 次通过，{{.Feedback.RunFail}} 次未通过。指定工单的评价仅计入该次结单。</p></div>
+{{if .Through}}<div class="controls"><a href="/?through={{.Through}}&amp;view=linked#tasks">已关联任务</a><a href="/?through={{.Through}}&amp;view=rated#tasks">已评价任务</a></div>{{end}}</div>
+{{with .Feedback}}<p class="strip">推断信号共 {{len .Observations}} 条 · 纠正 {{.Corrections}} · 返工 {{.Rework}} · 认可 {{.Approvals}} · 放弃 {{.Abandonments}}。仅供复核，不影响验收。</p>
+{{if .Observations}}<div class="scroll" role="region" aria-labelledby="signal-caption" tabindex="0">
+<table><caption id="signal-caption">按回放序号倒序显示。仅保存分类与规则，不保存原话。</caption>
+<thead><tr><th scope="col">事件序号</th><th scope="col">推断分类</th><th scope="col">输入时机</th><th scope="col">匹配规则</th><th scope="col">关联执行</th></tr></thead>
+<tbody>{{range .Observations}}<tr><th scope="row">#{{.Seq}}</th><td>{{if eq .Kind "correction"}}纠正{{else if eq .Kind "rework"}}返工{{else if eq .Kind "approval"}}认可{{else}}放弃{{end}}</td><td>{{if eq .Phase "during"}}执行中{{else}}结束后首次输入{{end}}</td><td><code>{{.Rule}}</code></td><td><a href="#run-{{.Run}}">{{short .Run}}</a></td></tr>{{end}}</tbody></table></div>{{end}}{{end}}
+<details class="builds"><summary>哪些输入会计入反馈？</summary><p>仅识别 OMP 主会话中的直接交互。单独说“验收通过”或“验收不通过”会评价当前执行或刚结束的执行。加上本次已完成的工单号，如 <code>项目名#工单号 验收通过</code>，只评价对应工单。任务重开后需重新验收。</p></details>
+</section>
+<section class="panel" id="tasks" aria-labelledby="task-title">
+<div class="section-title"><div><h2 id="task-title">任务证据</h2><p>测试引用不等于测试通过；缺少引用也不等于失败。原始关闭记录 {{number .Summary.Closures}} 条。</p></div>
+<form method="get" action="/#tasks" class="filters">{{if .Through}}<input type="hidden" name="through" value="{{.Through}}">{{end}}<label for="view">筛选</label>
+<select name="view" id="view"><option value="">全部</option><option value="changed" {{if eq .Filter "changed"}}selected{{end}}>判定变化</option><option value="done" {{if eq .Filter "done"}}selected{{end}}>已完成</option><option value="linked" {{if eq .Filter "linked"}}selected{{end}}>已关联执行</option><option value="unlinked" {{if eq .Filter "unlinked"}}selected{{end}}>完成未关联</option><option value="rated" {{if eq .Filter "rated"}}selected{{end}}>已评价任务</option><option value="reopened" {{if eq .Filter "reopened"}}selected{{end}}>已重开</option><option value="other" {{if eq .Filter "other"}}selected{{end}}>其他关闭</option></select><button>应用</button></form></div>
+<div class="scroll" role="region" aria-labelledby="tasks-caption" tabindex="0">
+<table><caption id="tasks-caption">{{if eq .Filter "changed"}}判定变化 · {{end}}显示 {{len .Visible}} / {{len .Tasks}} 个任务，按最后一次状态变化倒序</caption>
+<thead><tr><th scope="col">Kata 任务</th><th scope="col">序号</th><th scope="col">最新状态</th><th scope="col">证据</th><th scope="col">测试</th><th scope="col">提交</th><th scope="col">规则对比</th><th scope="col">执行关联</th><th scope="col">明确反馈</th></tr></thead>
+<tbody>{{range .Visible}}<tr>
+<th scope="row">{{if $.Kata}}<a target="_blank" rel="noreferrer" aria-label="在 Kata 打开任务 {{.UID}}" href="{{$.Kata}}{{.UID}}#direct=1" title="{{.UID}}"><code>{{short .UID}}</code></a>{{else}}<code title="{{.UID}}">{{short .UID}}</code>{{end}}</th>
+<td>#{{.Seq}}</td><td>{{if eq .State "reopened"}}已重开{{else}}{{or .Reason "其他关闭"}}{{end}}{{if .Reopens}} · 重开过 {{.Reopens}} 次{{end}}</td>
+{{if eq .State "reopened"}}<td>—</td><td>—</td><td>—</td>{{else}}<td>{{.Evidence}}</td><td>{{.Tests}}</td><td>{{.Commits}}</td>{{end}}
+<td>{{if ne .State "done"}}不计入{{else if .Changed}}<span class="tag warm">{{if .Tests}}仅有测试{{else}}缺测试引用{{end}}</span>{{else if .Evidence}}<span class="tag">均覆盖</span>{{else}}均缺失{{end}}</td>
+<td>{{if .Linked}}<a href="#run-{{.Run}}">{{if .ReceiptSeq}}回执 #{{.ReceiptSeq}}{{else}}查看执行{{end}}</a>{{else if .Conflict}}回执冲突{{else}}未匹配{{end}}</td><td>{{template "verdict" .}}</td></tr>
+{{else}}<tr><td colspan="9">此筛选条件下没有任务。</td></tr>{{end}}</tbody></table></div>
+</section>
+<section class="panel" id="runs" aria-labelledby="runs-title">
+<div class="section-title"><div><h2 id="runs-title">OMP 执行</h2><p>每个 run 单独计数。同会话内的重试不合并；缺失用量不补零估算。</p></div></div>
+<div class="scroll" role="region" aria-labelledby="runs-caption" tabindex="0"><table><caption id="runs-caption">{{len .Runs}} 次执行 · 展开执行编号查看标识和失败工具</caption>
+<thead><tr><th scope="col">执行编号</th><th scope="col">状态</th><th scope="col">模型</th><th scope="col">耗时</th><th scope="col">工具错误 / 调用</th><th scope="col">请求错误 / 请求</th><th scope="col">子任务</th><th scope="col">输入 / 输出 token</th><th scope="col">反馈</th></tr></thead><tbody>
+{{range .Runs}}<tr id="run-{{.ID}}"><th scope="row"><details><summary><code>{{short .ID}}</code></summary><div class="facts">执行 {{.ID}}<br>会话 {{or .Session "—"}}<br>版本 {{or .Version "—"}}<br>配置 {{or .Config "—"}}<br>序号 #{{.First}} – #{{.Last}} · {{.Turns}} 轮{{range $tool,$n:=.ToolFailures}}<br>{{$tool}} · {{$n}} 次失败{{end}}</div></details></th>
+<td>{{.Status}}</td><td>{{or .Model "—"}}</td><td>{{if or (eq .Status "unfinished") (eq .Status "incomplete") (eq .Status "conflict")}}—{{else}}{{dur .DurationMS}}{{end}}</td>
+<td>{{.ToolErrors}} / {{.Tools}}</td><td>{{.RequestErrors}} / {{.Requests}}</td><td>{{.Children}}</td><td>{{if .InputSamples}}{{number .Input}}{{else}}—{{end}} / {{if .OutputSamples}}{{number .Output}}{{else}}—{{end}}{{if .UsageMissing}} · {{.UsageMissing}} 次不全{{end}}</td><td>{{template "verdict" .}}</td></tr>
+{{else}}<tr><td colspan="9">未观察到有执行标识的 OMP 事件。</td></tr>{{end}}</tbody></table></div>
+<p class="strip">Magpie 独立统计 · {{number .Magpie.Requests}} 次请求 · 已知输入 {{if .Magpie.InputSamples}}{{number .Magpie.Input}}{{else}}—{{end}}，输出 {{if .Magpie.OutputSamples}}{{number .Magpie.Output}}{{else}}—{{end}} token · {{.Magpie.Missing}} 次用量不全。与 OMP 不相加。</p>
+</section>
+<section class="panel" id="sources" aria-labelledby="sources-title">
+<div class="section-title"><div><h2 id="sources-title">原生接入核对</h2><p>原生仅作影子观测，可能包含隔离测试。与旁路分列，不计入任务或执行得分。</p></div></div>
+<div class="scroll" role="region" aria-labelledby="sources-caption" tabindex="0"><table><caption id="sources-caption">以原生事件为分母 · 执行匹配要求明确的 run ID，会话标识不能替代</caption>
+<thead><tr><th scope="col">来源</th><th scope="col">旁路</th><th scope="col">原生</th><th scope="col">带版本</th><th scope="col">带配置</th><th scope="col">带实例</th><th scope="col">带 run ID</th><th scope="col">匹配执行</th></tr></thead>
+<tbody>{{range .Components}}<tr><th scope="row">{{.Name}}</th><td>{{number .Adapter}}</td><td>{{number .Native}}</td>{{if .Native}}<td>{{.WithVersion}}</td><td>{{.WithConfig}}</td><td>{{.WithInstance}}</td><td>{{.WithRun}}</td><td>{{.Linked}} / {{.Native}}</td>{{else}}<td colspan="5">尚未收到原生事件</td>{{end}}</tr>{{end}}</tbody></table></div>
+{{with .Streams}}{{if or .Paired .Unpaired .MissingKey .Ambiguous}}<p class="strip"><strong>Foldport</strong> · 按实例、配置和请求 ID 配对 {{.Paired}} 组，<span class="tag {{if .FailedAfter200}}warm{{end}}">HTTP 200 后流失败 {{.FailedAfter200}} 组</span> · 未配对 {{.Unpaired}} 组 · 有歧义 {{.Ambiguous}} 组 · 缺标识 {{.MissingKey}} 条</p>{{end}}{{end}}
+{{with .Loops}}{{if .Observed}}<p class="strip"><strong>Jev</strong> · 重复调用检查 {{.Observed}} 次，结果有变化 {{.Progress}} 次、不可比较 {{.Unknown}} 次 · 已判断 {{.Judged}} 次，拦截 {{.Blocked}} 次，其中有变化仍拦截 {{.BlockedWithProgress}} 次。</p>{{end}}{{end}}
+{{with .Messages}}{{if .Observed}}<p class="strip"><strong>Intercom</strong> · 宿主接收事件 {{.Accepted}} 条 · 问答回复 {{.Replied}} 条、超时 {{.TimedOut}} 条。接收不代表回复。</p>{{end}}{{end}}
+{{range .Components}}{{if .Native}}<details class="builds"><summary>{{.Name}} · {{len .Versions}} 组版本与配置 · 最近事件 {{msec .LastNative}}</summary>
+{{range .Versions}}<div class="build"><strong>{{.Count}} 条</strong><code>版本 {{or .Version "未知"}}<br>配置 {{or .Config "未知"}}</code></div>{{end}}</details>{{end}}{{end}}
+</section>
+<footer>Agent Eval · 只读回放 #{{.Through}} <a href="/v1/report{{if .Through}}?through={{.Through}}{{end}}">完整报告 JSON</a><a href="#main">返回顶部</a></footer>
+</main></body></html>
+{{define "verdict"}}{{if .Feedback}}{{if eq .Feedback "pass"}}通过{{else}}未通过{{end}} · #{{.FeedbackSeq}}{{else}}—{{end}}{{end}}
