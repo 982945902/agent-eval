@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 316" width="1200" height="316" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Eval</title>
+  <desc id="desc">Replay &amp; compare task evidence</desc>
+  <defs>
+    <radialGradient id="bg" cx="80%" cy="37%" r="75%"><stop stop-color="#123930"/><stop offset="1" stop-color="#0a2123"/></radialGradient>
+    <linearGradient id="plate" x2=".85" y2="1"><stop stop-color="#154e49"/><stop offset="1" stop-color="#12322f"/></linearGradient>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" fill="#66e3bd" opacity=".18"/></pattern>
+    <clipPath id="edge"><rect width="1200" height="316" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#edge)">
+    <rect width="1200" height="316" fill="url(#bg)"/>
+    <rect x="620" width="580" height="316" fill="url(#dots)"/>
+    <g transform="translate(65 53)" stroke="#66e3bd" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 14l8 8L26 5"/></g>
+    <text x="112" y="75" fill="#66e3bd" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="600" letter-spacing="3.4">WORKFLOW EVALUATION</text>
+    <text x="61" y="177" fill="#f4f8ff" font-family="Helvetica Neue,Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="-3.2">Agent Eval</text>
+    <text x="66" y="245" fill="#baffdf" font-family="Helvetica Neue,Arial,sans-serif" font-size="29" font-weight="400">Replay &amp; compare task evidence</text>
+    <path d="M687 49h10m-5 -5v10" fill="none" stroke="#66e3bd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+    <path d="M1130 49h10m-5 -5v10" fill="none" stroke="#66e3bd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+    <path d="M687 269h10m-5 -5v10" fill="none" stroke="#66e3bd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+    <path d="M1130 269h10m-5 -5v10" fill="none" stroke="#66e3bd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+    <path d="M745 20v280" fill="none" stroke="#66e3bd" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 9" opacity=".25"/>
+    <path d="M936 20v280" fill="none" stroke="#66e3bd" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 9" opacity=".25"/>
+    <path d="M1127 20v280" fill="none" stroke="#66e3bd" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 9" opacity=".25"/>
+    <path d="M675 92h525" fill="none" stroke="#66e3bd" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 9" opacity=".25"/>
+    <path d="M675 148h525" fill="none" stroke="#66e3bd" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 9" opacity=".25"/>
+    <path d="M675 204h525" fill="none" stroke="#66e3bd" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 9" opacity=".25"/>
+    <g transform="translate(936 204)">
+    <path d="M-143 2v9q0 4 7 7L-10 72q10 5 20 0l126-54q7-3 7-7V2" fill="#123930" stroke="#277969" stroke-width="1.6"/>
+    <circle cx="87" cy="44.0" r="2.1" fill="#ffcc83"/>
+    <circle cx="100" cy="38.4" r="2.1" fill="#66e3bd"/>
+    <circle cx="113" cy="32.8" r="2.1" fill="#66e3bd"/>
+    <path d="M-136 -5L-10 -59Q0 -64 10 -59L136 -5Q150 1 136 7L10 61Q0 66 -10 61L-136 7Q-150 1 -136 -5Z" fill="url(#plate)" stroke="#66e3bd" stroke-width="1.9"/>
+    <path d="M-95 6l18 8" fill="none" stroke="#66e3bd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M-72 16l18 8" fill="none" stroke="#ffcc83" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M-49 26l18 8" fill="none" stroke="#66e3bd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g transform="translate(936 148)">
+    <path d="M-143 2v9q0 4 7 7L-10 72q10 5 20 0l126-54q7-3 7-7V2" fill="#123930" stroke="#277969" stroke-width="1.6"/>
+    <circle cx="87" cy="44.0" r="2.1" fill="#ffcc83"/>
+    <circle cx="100" cy="38.4" r="2.1" fill="#66e3bd"/>
+    <circle cx="113" cy="32.8" r="2.1" fill="#66e3bd"/>
+    <path d="M-136 -5L-10 -59Q0 -64 10 -59L136 -5Q150 1 136 7L10 61Q0 66 -10 61L-136 7Q-150 1 -136 -5Z" fill="url(#plate)" stroke="#66e3bd" stroke-width="1.9"/>
+    <path d="M-95 6l18 8" fill="none" stroke="#66e3bd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M-72 16l18 8" fill="none" stroke="#ffcc83" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M-49 26l18 8" fill="none" stroke="#66e3bd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g transform="translate(936 92)">
+    <path d="M-143 2v9q0 4 7 7L-10 72q10 5 20 0l126-54q7-3 7-7V2" fill="#123930" stroke="#277969" stroke-width="1.6"/>
+    <circle cx="87" cy="44.0" r="2.1" fill="#ffcc83"/>
+    <circle cx="100" cy="38.4" r="2.1" fill="#66e3bd"/>
+    <circle cx="113" cy="32.8" r="2.1" fill="#66e3bd"/>
+    <path d="M-136 -5L-10 -59Q0 -64 10 -59L136 -5Q150 1 136 7L10 61Q0 66 -10 61L-136 7Q-150 1 -136 -5Z" fill="url(#plate)" stroke="#66e3bd" stroke-width="1.9"/>
+    </g>
+    <path d="M835 90.0l6 3 13 -8" fill="none" stroke="#baffdf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M868 77.0l61 -26" fill="none" stroke="#baffdf" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M869 104.6l6 3 13 -8" fill="none" stroke="#66e3bd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M902 91.6l61 -26" fill="none" stroke="#66e3bd" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M903 119.2l6 3 13 -8" fill="none" stroke="#ffcc83" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M936 106.2l61 -26" fill="none" stroke="#ffcc83" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M793 146H748l-37 36h-39" fill="none" stroke="#66e3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M795 203h-26l-39 39h-38" fill="none" stroke="#66e3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="672" cy="182" r="4" fill="#baffdf"/>
+    <circle cx="692" cy="242" r="4" fill="#baffdf"/>
+    <circle cx="748" cy="146" r="4" fill="#baffdf"/>
+    <circle cx="1040" cy="140" r="52" fill="#0a2123" fill-opacity=".95" stroke="#ffcc83" stroke-width="6"/>
+    <path d="M1079 179l47 47" fill="none" stroke="#ffcc83" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M1004 139h16l10 -17 13 36 12 -23 6 4h15" fill="none" stroke="#baffdf" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>
