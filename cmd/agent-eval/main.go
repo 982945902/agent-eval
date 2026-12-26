@@ -22,6 +22,7 @@ const usage = `agent-eval: local, read-only evaluation of agent-telemetry replay
 
   sync                                  append new telemetry to Eval's own journal
   report  [--through N]                 offline tasks, executions and shadow sources
+  health  [--through N] [--after N]    auxiliary health and local wave alerts after cursor
   compare [--through N]                 evidence-v1 vs test-reference-v1 on one snapshot
   check   [--through N] [--max-lost 0]  exit 1 if more tasks lose coverage; 2 on missing data
   serve   [--port 17322]                dashboard and JSON API, sync every 15 seconds
@@ -58,15 +59,18 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 	}
 	dbPath := f.String("db", filepath.Join(home, ".local", "share", "agent-eval", "eval.sqlite"), "private Eval journal, not the collector database")
 	var port, limit int
-	var through int64
+	var through, after int64
 	switch name {
 	case "serve":
 		f.IntVar(&port, "port", 17322, "loopback port")
 	case "sync":
-	case "check", "report", "compare":
+	case "check", "report", "compare", "health":
 		f.Int64Var(&through, "through", 0, "inclusive local journal sequence, defaults to latest")
 		if name == "check" {
 			f.IntVar(&limit, "max-lost", 0, "allowed tasks losing evidence coverage")
+		}
+		if name == "health" {
+			f.Int64Var(&after, "after", 0, "only include alerts after this local journal sequence")
 		}
 	default:
 		return errors.New(usage)
@@ -94,6 +98,13 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 			return err
 		}
 		return enc.Encode(map[string]int64{"through": end})
+	}
+	if name == "health" {
+		snapshot, err := report.FrozenHealth(ctx, db, through, after)
+		if err != nil {
+			return err
+		}
+		return enc.Encode(snapshot)
 	}
 	snapshot, err := report.Frozen(ctx, db, through)
 	if err != nil {
